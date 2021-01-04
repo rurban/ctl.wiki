@@ -1,7 +1,7 @@
 # unordered_set - CTL - C Container Template library
  
-Defined in header **<ctl/unordered_set.h>**, CTL prefix **uset**
-parent of [ctl/unordered_map.h](unordered_map)
+Defined in header **<ctl/unordered_set.h>**, CTL prefix **uset**,
+parent of [unordered_map](unordered_map)
 
 Implementation in work still.
 
