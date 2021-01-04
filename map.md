@@ -1,7 +1,7 @@
 # map - CTL - C Container Template library
 
 Defined in header **<ctl/map.h>**, CTL prefix **map**,
-deriving from [set](set.md).
+deriving from [set](set).
 
 # SYNOPSIS
 
