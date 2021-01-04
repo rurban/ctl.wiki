@@ -44,25 +44,25 @@ the following STL containers in ISO C99/C11:
 
 | CTL                                       | = C++ STL            | C prefix |
 |:------------------------------------------|:---------------------|----------|
-| [ctl/deque.h](deque.md)                   | std::deque           | deq      |
-| [ctl/list.h](list.md)                     | std::list            | list     |
-| [ctl/priority_queue.h](priority_queue.md) | std::priority_queue  | pqu      |
-| [ctl/queue.h](queue.md)                   | std::queue           | queue    |
-| [ctl/set.h](set.md)                       | std::set             | set      |
-| [ctl/stack.h](stack.md)                   | std::stack           | stack    |
-| [ctl/string.h](string.md)                 | std::string          | str      |
-| [ctl/vector.h](vector.md)                 | std::vector          | vec      |
-| [ctl/map.h](map.md)                       | std::map             | map      |
-| [ctl/unordered_map.h](unordered_map.md)   | std::unordered_map   | umap     |
-| [ctl/unordered_set.h](unordered_set.md)   | std::unordered_set   | uset     |
+| [ctl/deque.h](deque)                   | std::deque           | deq      |
+| [ctl/list.h](list)                     | std::list            | list     |
+| [ctl/priority_queue.h](priority_queue) | std::priority_queue  | pqu      |
+| [ctl/queue.h](queue)                   | std::queue           | queue    |
+| [ctl/set.h](set)                       | std::set             | set      |
+| [ctl/stack.h](stack)                   | std::stack           | stack    |
+| [ctl/string.h](string)                 | std::string          | str      |
+| [ctl/vector.h](vector)                 | std::vector          | vec      |
+| [ctl/map.h](map)                       | std::map             | map      |
+| [ctl/unordered_map.h](unordered_map)   | std::unordered_map   | umap     |
+| [ctl/unordered_set.h](unordered_set)   | std::unordered_set   | uset     |
 
 In work:
 
-[ctl/forward_list.h](slist.md),
-[ctl/u8string.h](u8string.md),
-[ctl/u8ident.h](u8ident.md)
+[ctl/forward_list.h](slist),
+[ctl/u8string.h](u8string),
+[ctl/u8ident.h](u8ident)
 
-It is based on glouw's ctl, but with proper names, and using the incpath `ctl/` prefix.
+It is based on [glouw's ctl](https://github.com/glouw/ctl), but with proper names, and using the incpath `ctl/` prefix.
 
 ## Memory Ownership
 
