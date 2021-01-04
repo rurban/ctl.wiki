@@ -9,18 +9,11 @@ derived from [deque](deque).
     #define T int
     #include <ctl/queue.h>
 
-    int i = 0;
     queue_int a = queue_int_init ();
-    queue_int_resize (&a, 100);
-
-    for (i=0; i<100; i++) {
-      queue_int_push_front (&a, i);
-      queue_int_push_back (&a, i);
-      queue_int_pop_front (&a, i);
-      queue_int_pop_back (&a, i);
-    }
-
-    foreach(queue_int, &a, it) { printf "%d ", *it.ref); }
+    for (int i=0; i<rand(); i++)
+      queue_int_push (&a, i);
+    for (int i=0; i<rand(); i++)
+      queue_int_pop (&a); // ignores empty queue
 
     queue_int_free(&a);
 
