@@ -16,7 +16,6 @@ parent for [queue](queue) and [stack](stack).
 
     int i = 0;
     deq_int a = deq_int_init ();
-    deq_int_resize (&a, 100);
 
     for (i=0; i<100; i++) {
       deq_int_push_front (&a, i);
