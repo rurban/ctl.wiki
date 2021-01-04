@@ -58,7 +58,7 @@ the following STL containers in ISO C99/C11:
 
 In work:
 
-[ctl/forward_list.h](slist),
+[ctl/forward_list.h](forward_list),
 [ctl/u8string.h](u8string),
 [ctl/u8ident.h](u8ident)
 
