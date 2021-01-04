@@ -1,4 +1,4 @@
-CTL passes all types `T` by value to various container functions, giving an easy to use syntax for modifying a container with a single line:
+CTL passes all POD types `T` by value (non-structs) to various container functions, giving an easy to use syntax for modifying a container with a single line:
 
 ```C
 #define POD
@@ -11,7 +11,7 @@ int value = 1;
 vec_int_push_back(&a, value); 
 ```
 
-But types with memory ownership, functions _consume_ (shallow copy) types with memory ownership:
+But non-POD types with memory ownership, functions _consume_ (shallow copy) types with memory ownership:
 ```C
 #undef POD
 typedef struct { int* x; } digit;
