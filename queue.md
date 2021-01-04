@@ -42,12 +42,6 @@ queue holding just one element has to allocate its full internal array (e.g. 8
 times the object size on 64-bit libstdc++; 16 times the object size or 4096
 bytes, whichever is larger, on 64-bit libc++).
 
-The complexity (efficiency) of common operations on a `queue` is as follows:
-
-* Random access - constant 𝓞(1)
-* Insertion or removal of elements at the end or beginning - constant 𝓞(1)
-* Insertion or removal of elements - linear 𝓞(n)
-
 # Member types
 
 `T`                       value type
