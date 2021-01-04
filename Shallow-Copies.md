@@ -36,3 +36,5 @@ vec_digit_push_back(&a, digit_init(42));
 ```
 
 All CTL functions are marked as `static inline`. Given gcc compiles with optimization settings -O1 or higher, superfluous copies by value will largely be eliminated. In summary, POD functions with type `T` consume their type, and are best used with the immediate value outlined above.
+
+Other libraries store copies of all values internally, we do not.
