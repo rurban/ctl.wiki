@@ -83,6 +83,40 @@ Forgetting a declaration will print a human-readable error message:
 tests/test_c11.c:11:11: error: ‘type_free’ undeclared (first use in this function)
    11 | #define T type
 ```
+## Compare
+
+In contrast to the original CTL, this applies default `compare` and `equal` methods
+to all integral types T as
+int, long, bool, char, short, float, double, char8_t, wchar_t, char16_t,
+char32_t, long double, long long, unsigned int, unsigned long, unsigned char.
+
+Only with structs a `compare` and optionally an `equal` method must be set.
+Removed the compare and equal args from `equal`, `sort`, `sort_range`, `find`,
+`merge`, `unique`.
+
+Without an `equal` method two `compare` calls are used, so having a special equal
+method is preferred if one of those methods from above are used.
+
+If you have a POD type, i.e. a struct, such as a point of two doubles with only integral types, no pointers, you have to define `NOT_INTEGRAL`.
+
+e.g.
+```C
+#define POD
+#define NOT_INTEGRAL
+#define T point
+#include <ctl/priority_queue.h>
+
+// or
+
+#define T digi
+#include <ctl/deque.h>
+...
+    deq_digi a = deq_digi_init();
+    a.compare = digi_compare;
+    a.equal = digi_equal;
+```
+
+Forgetting a compare method will assert with "compare undefined", if enabled.
 
 ## Performance
 
