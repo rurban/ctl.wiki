@@ -66,8 +66,7 @@ It is based on [glouw's ctl](https://github.com/glouw/ctl), but with proper name
 
 ## Memory Ownership
 
-Types with memory ownership require definition `POD` be omitted, and require
-function declarations for the C++ equivalent of the destructor and copy constructor,
+Types with memory ownership require definition `POD` (for Plain Old Data, pointer less types) be omitted, and require function declarations for the C++ equivalent of the destructor and copy constructor,
 prior to the inclusion of the container:
 
 ```C
@@ -90,17 +89,20 @@ tests/test_c11.c:11:11: error: ‘type_free’ undeclared (first use in this fun
 CTL performance is presented in solid colors, and STL in dotted colors,
 for template type `T` as type `int` for all measurements.
 
-![](../images/vec.log.png)
-![](../images/lst.log.png)
-![](../images/deq.log.png)
-![](../images/set.log.png)
-![](../images/pqu.log.png)
-![](../images/compile.log.png)
+![](../docs/images/vec.log.png)
+![](../docs/images/lst.log.png)
+![](../docs/images/deq.log.png)
+![](../docs/images/set.log.png)
+![](../docs/images/uset.log.png)
+![](../docs/images/pqu.log.png)
+![](../docs/images/compile.log.png)
 
 Omitted from these performance measurements are `queue.h`, `stack.h`, and `string.h`,
 as their performance characteristics can be inferred from `deque.h`, and `vector.h`,
-respectively.
-`unordered_set.h` not yet.
+respectively. Likewise `map.h` from `set.h` and `unordered_map.h` from
+`unordered_set.h`.
+`unordered_set.h` is defined with the faster `CTL_USET_GROWTH_POWER2`, as my
+STL. `CTL_USET_GROWTH_PRIMED` is safer but atrociously slow.
 
 Note, CTL strings do not support short strings yet.
 
@@ -121,14 +123,12 @@ make examples
 To generate performance graphs, run:
 
 ```shell
-sh gen_images.sh
+make images
+
 # Graphing requires python3 and the Plotly family of libraries via pip3.
-```
-
-To do all of the above in one step, run:
-
-```shell
-./all.sh
+pip install plotly
+pip install psutil
+pip install kaleido
 ```
 
 For maintaining CTL, a container templated to type `int` can be
@@ -249,17 +249,50 @@ key_compare              x
 Use the original long names, not three-letter abbrevations.
 
 `#define POD` not `P`
+`#define NOT_INTEGRAL` not `COMPARE`
 
-Added some minor missing methods, like `max_size`, `size`, `capacity`, ...
+Added lots of missing methods, like `max_size`, `size`, `capacity`, ...
+Probe for -std=c++20 c++ support and use this for testing against the STL.
+
 Added **map** and **unordered_map**.
+
+Added docs and manpages.
+
+Added builtin default `compare` and `equal` methods for the simple integral types T:
+`int`, `long`, `bool`, `char`, `short`, `float`, `double`, `char8_t`, 
+`long double`, `long long`, `unsigned int`, `unsigned long`, `unsigned char`.
+Only with structs a compare and optionally and equal method must be set.
+Removed the compare and equal args from `equal`, `sort`, `sort_range`, `find`,
+`merge`, `unique`
+Added compare and equal fields to all.
+
+Added many `_it` and `_range` method variants to accept iterators, `_found` to
+return found or not.
+
+    deque: insert_it, insert_range, insert_count, erase_it, erase_range,
+           emplace, emplace_back, emplace_front, sort_range
+    vector: assign_range, erase_it, erase_range
+    list: remove, emplace, emplace_front, insert_range, insert_count
+    set: erase_it, erase_range
+    map: insert_or_assign
+    umap: insert_or_assign, insert_or_assign_found
+    uset: clear, insert_found
+
+vector `swap` does `shrink_to_fit` as in the STL.
+
+Added many return values as iterators, as in the STL.
 
 Reproducible tests with `SEED=n`
 
-hashmaps are auto-rehashed when exceeding `max_load_factor()` (0.85).
-added `max_bucket_count()`.
+Optimized hashmaps with two growth policies, about 100x faster with the policy
+`CTL_USET_GROWTH_POWER2`, instead of the default `CTL_USET_GROWTH_PRIMED`.
 
 hashmaps will be changed from chained lists to open addressing, thus no internal
-bucket methods, and much faster.
+bucket methods, and even more faster, but pointers into it are disallowed.
+The `CTL_USET_CACHED_HASH` policy is still in work, for faster finds but more memory.
+
+Work is ongoing for all `algorithms.h` and `ranges`, with full iterator support
+and `foreach_range`.
 
 On errors, like `size > max_size` return silently. This avoids DDOS attacks.
 When assert is used, throw them. (when assert.h included, no NDEBUG)
@@ -273,7 +306,14 @@ similar behaviour can be implemented as an amalgamation of a `set` and `list`.
 
 STL array and span is missing. array is just a vector.
 
-emplace and erase_if missing (needs pair), most C++20 methods also still missing.
+STL methods returning a pair of iterator and bool have a `_found` suffix,
+return the iterator and set a `int *foundp` value. Eg.
+
+    int found;
+    map_T_insert_assign_found (self, key, &found);
+
+`emplace`, `erase_if` and many algorithms still missing, most C++20 methods
+also still missing.
 
 No short string optimization yet.
 
@@ -306,7 +346,7 @@ Implement the **Moderately Restrictive** restriction level for identifiers as de
   characters.
 Reject violations, optionally warn about confusables.
 
-No exceptions or errors. Just ignore or return NULL.
+No exceptions or errors. Just ignore, assert during development or return NULL.
 No bloat and no indirect calls.
 
 ## Acknowledgements
@@ -314,5 +354,3 @@ No bloat and no indirect calls.
 Thank you `glouw` for the initial three-letter variant https://github.com/glouw/ctl.
 Thank you `kully` for the Plotly code, and thank you for the general review.
 Thank you `smlckz` for the `foreach` cleanup.
-
-
