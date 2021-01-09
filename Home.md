@@ -110,7 +110,7 @@ e.g.
 
 #define T digi
 #include <ctl/deque.h>
-...
+
     deq_digi a = deq_digi_init();
     a.compare = digi_compare;
     a.equal = digi_equal;
