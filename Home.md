@@ -123,13 +123,13 @@ Forgetting a compare method will assert with "compare undefined", if enabled.
 CTL performance is presented in solid colors, and STL in dotted colors,
 for template type `T` as type `int` for all measurements.
 
-![](../docs/images/vec.log.png)
-![](../docs/images/lst.log.png)
-![](../docs/images/deq.log.png)
-![](../docs/images/set.log.png)
-![](../docs/images/uset.log.png)
-![](../docs/images/pqu.log.png)
-![](../docs/images/compile.log.png)
+![](../raw/master/docs/images/vec.log.png)
+![](../raw/master/docs/images/lst.log.png)
+![](../raw/master/docs/images/deq.log.png)
+![](../raw/master/docs/images/set.log.png)
+![](../raw/master/docs/images/uset.log.png)
+![](../raw/master/docs/images/pqu.log.png)
+![](../raw/master/docs/images/compile.log.png)
 
 Omitted from these performance measurements are `queue.h`, `stack.h`, and `string.h`,
 as their performance characteristics can be inferred from `deque.h`, and `vector.h`,
