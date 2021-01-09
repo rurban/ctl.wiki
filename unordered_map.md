@@ -1,232 +1,286 @@
-# unordered_map - CTL - C Container Template library
+# unordered_set - CTL - C Container Template library
  
-Defined in header **<ctl/unordered_map.h>**, CTL prefix **umap**,
-derived from [unordered_set](unordered_set)
+Defined in header **<ctl/unordered_set.h>**, CTL prefix **uset**,
+parent of [unordered_map](unordered_map.md)
 
 Implementation in work still.
 
 # SYNOPSIS
 
-    typedef struct {
-      char *key;
-      int value;
-    } charint;
-    
-    static inline size_t
-    charint_hash(charint *a) { return FNV1a(a->key); }
-
-    static inline int
-    charint_equal(charint *a, charint *b) { return strcmp(a->key, b->key) == 0; }
-
-    static inline void
-    charint_free(charint *a) { free(a->key); }
-
-    static inline charint
-    charint_copy(charint *self) {
-      char *copy_key = (char*) malloc(strlen(self->key) + 1);
-      strcpy (copy_key, self->key);
-      charint copy = {
-        copy_key,
-        self->value,
-      };
-      return copy;
-    }
+    size_t int_hash(int* x) { return abs(*x); }
+    int int_eq(int* a, int* b) { return *a == *b; }
 
     #undef POD
-    #define T charint
-    #include <ctl/unordered_map.h>
+    #define T int
+    #include <ctl/unordered_set.h>
 
-    umap_charint a = umap_charint_init(100, charint_hash, charint_equal);
-    
-    char c_char[36];
-    for (int i=0; i<1000; i++) {
-        snprintf(c_char, 36, "%c%d", 48 + (rand() % 74), rand());
-        //str s = (str){.value = c_char};
-        umap_charint_insert(&a, charint_copy(&(charint){ c_char, i }));
-    }
-    foreach(umap_charint, &a, it) { strcpy (c_char, it.ref->key); }
-    printf("last key \"%s\", ", c_char);
-    foreach(umap_charint, &a, it) { umap_charint_bucket_size(it.node); }
-    printf("umap_charint load_factor: %f\n", umap_charint_load_factor(&a));
-    umap_charint_free(&a);
+    uset_int a = uset_int_init(int_hash, int_eq);
+    for (int i=0; i < 120; i++)
+      uset_int_insert(&a, rand());
+
+    printf ("5 is %s included\n", uset_int_contains(&a, 5) ? "" : "not");
+    uset_digi_node* n = uset_int_find(&a, 5));
+    uset_int_erase(&a, 5);
+
+    foreach(uset_int, &a, it) { printf("GOT %d\n", *it.ref); }
+    foreach(uset_int, &a, it) { printf("SIZE %lu\n", uset_int_node_bucket_size(it.node)); }
+    printf("load_factor: %f\n", uset_int_load_factor(&a));
+
+    uset_int_free(&a);
 
 # DESCRIPTION
 		
-`unordered_map` is an associative container that contains a map of unique
-objects of type Key. Search, insertion, and removal have average constant-time
-complexity.
+`unordered_set` is an associative container (chained hash table) that contains a
+set of unique objects of type Key. Search, insertion, and removal have average
+constant-time complexity.
 
-The function names are composed of the prefix **umap_**, the user-defined type
-**T** and the method name. E.g `umap_int` with `#define T int`.
+The function names are composed of the prefix **uset_**, the user-defined type
+**T** and the method name. E.g `uset_int` with `#define T int`.
 
 Internally, the elements are not sorted in any particular order, but organized
 into buckets. Which bucket an element is placed into depends entirely on the
 hash of its value. This allows fast access to individual elements, since once a
 hash is computed, it refers to the exact bucket the element is placed into.
 
-Container elements may not be modified (even by non const iterators) since
-modification could change an element's hash and corrupt the container. 
+We need the slow chained hash table to guarantee that pointers into nodes and
+values stay the same. For faster open-adressing hash tables an experimental
+[hashtable](hashtable.md) container is planned.
+Container elements may not be modified since modification could change an
+element's hash and corrupt the container.
 
 # Member types
 
-`T`                     value type
+`T`                      value type
 
-`A` being `umap_T`       container type
+`A` being `uset_T`       container type
 
-`B` being `umap_T_node`  node type
+`B` being `uset_T_node`  node type
 
-`I` being `umap_T_it`    iterator type
+`I` being `uset_T_it`    iterator type
 
 ## Member functions
 
-[init](umap/init.md) `(bucket_count, T_hash(T*), T_equal(T*, T*))`
+[init](uset/init.md) `(T_hash(T*), T_equal(T*, T*))`
 
 constructs the hash table.
+with INTEGRAL types the member may be NULL, and are then set to default
+methods.
 
-[free](umap/free.md) `(A* self)`
+[free](uset/free.md) `(A* self)`
 
 destructs the hash table.
 
-[assign](umap/assign.md) `(A* self, A* other)`
+[assign](uset/assign.md) `(A* self, A* other)`
 
 replaces the contents of the container.
 
-[copy](umap/copy.md) `(A* self)`
+[copy](uset/copy.md) `(A* self)`
 
 returns a copy of the container.
 
 ## Iterators
 
-[begin](umap/begin.md) `(A* self)`
+[begin](uset/begin.md) `(A* self)`
 
 returns an iterator to the beginning
 
-[end](umap/end.md) `(A* self)`
+[end](uset/end.md) `(A* self)`
 
 returns an iterator to the end
 
 ## Capacity
 
-[empty](umap/empty.md) `(A* self)`
+[empty](uset/empty.md) `(A* self)`
 
 checks whether the container is empty
 
-[size](umap/size.md) `(A* self)`
+[size](uset/size.md) `(A* self)`
 
-returns the number of elements
+returns the number of non-empty and non-deleted elements
 
-[max_size](umap/max_size.md) ()
+[bucket_count](uset/size.md) `(A* self)`
+
+returns the size of the array. Same as capacity
+
+[max_size](uset/max_size.md) `()`
 
 returns the maximum possible number of elements
 
 ## Modifiers
 
-[clear](umap/clear.md) `(A* self)`
+[clear](uset/clear.md) `(A* self)`
 
 clears the contents
 
-[insert](umap/insert.md) `(A* self, T value)`
+[insert](uset/insert.md) `(A* self, T value)`
 
-inserts new element.
+inserts the element `(C++17)`
 
-[insert](umap/insert_or_assign.md) `(A* self, T value)`
+[insert_found](uset/insert.md) `(A* self, T value, int* foundp)`
 
-inserts the new element, or replaces its value `(C++17)`
+inserts the element and sets foundp if it already existed.
 
-[emplace](umap/emplace.md) `(A* self, T values...)`
+[emplace](uset/emplace.md) `(A* self, T *value)`
 
 constructs elements in-place. (NYI)
 
-[emplace_hint](map/emplace_hint.md) `(A* self, I* pos, T values...)`
+[emplace_hint](uset/emplace.md) `(A* self, I* pos, T *value)`
 
 constructs elements in-place at position. (NYI)
 
-[try_emplace](umap/emplace.md) `(A* self, T values...)`
+[emplace_found](uset/emplace.md) `(A* self, T *value, int* foundp)`
 
-inserts in-place if the key does not exist, does nothing if the key exists. (NYI)
+constructs elements in-place and sets foundp if it already existed. (NYI)
 
-[erase](umap/erase.md) `(A* self, T key)`
+[erase](uset/erase.md) `(A* self, T key)`
 
 erases the element by key
 
-[erase_it](umap/erase.md) `(A* self, I* pos)`
+[erase_if](uset/erase_if.md) `(A* self, int (*_match)(T*))`
 
-erases the element at pos
+erases the element by match.
 
-[erase_range](umap/erase.md) `(A* self, I* first, I* last)`
+[erase_range](uset/erase.md) `(A* self, I* first, I* last)`
 
 erases elements
 
-[swap](umap/swap.md) `(A* self, A* other)`
+[swap](uset/swap.md) `(A* self, A* other)`
 
 swaps the contents
 
-[extract](umap/extract.md) `(A* self, T key)`
-[extract_it](umap/extract.md) `(A* self, I* pos)`
+[extract](uset/extract.md) `(A* self, T key)`
 
 extracts a node from the container. NYI
 
-[merge](umap/merge.md) `(A* self)`
+[merge](uset/merge.md) `(A* self, A* other)`
 
 splices nodes from another container
 
+## Member fields
+
+[`.hash`](uset/.hash.md)
+
+Hash method `int (*hash)(T*)`
+
+[`.equal`](uset/.equal.md)
+
+equal method `int (*equal)(T*, T*)`
+
 ## Lookup
 
-[count](umap/count.md) `(A* self)`
+[count](uset/count.md) `(A* self)`
 
-returns the number of elements matching specific key
+returns the number of elements matching specific key. It will always be 1,
+unless your equal method s broken.
 
-[find](umap/find.md) `(A* self, T key)`
+[find](uset/find.md) `(A* self, T key)`
 
 finds element with specific key
 
-[contains](umap/contains.md) `(A* self, T key)`
+[contains](uset/contains.md) `(A* self, T key)`
 
 checks if the container contains element with specific key. (C++20)
 
-[equal_range](umap/equal_range.md) `(A* self)`
+[equal](uset/equal.md) `(A* self, A* other)`
 
-returns range of elements matching a specific key. (NYI)
+[equal_range](uset/equal_range.md) `(A* self, I* first, I* last)`
+
+if range of elements match a specific key. (NYI)
+
+## Bucket interface
+
+begin `(A* self, size_t bucket_index)`
+
+returns an iterator to the beginning of the specified bucket (NYI)
+
+end `(A* self, size_t bucket_index)`
+
+returns an iterator to the end of the specified bucket (NYI)
+
+bucket_count `(A* self)`
+
+returns the number of buckets
+
+max_bucket_count `(A* self)`
+
+returns the maximum number of buckets of the set.
+
+bucket_size `(A* self, size_t bucket_index)`
+bucket_size `(B* bucket)`
+
+returns the number of elements in the specific bucket, the collisions.
+
+bucket `(A* self, T value)`
+
+returns the bucket index for the key.
 
 ## Hash policy
 
-[load_factor](umap/load_factor.md) `(A* self)`
+Growth policies:
+```C
+#define CTL_USET_GROWTH_PRIMED
+/* slower but more secure. uses all hash bits. (default) */
+#define CTL_USET_GROWTH_POWER2
+/* faster, but less secure. uses only some lower bits.
+   not recommended with public inet access (json, ...) */
+```
+
+`CTL_USET_GROWTH_POWER2` rehashes with bucket_count * 2,
+`CTL_USET_GROWTH_PRIMED` rehashes with the next prime at bucket_count * 1.618.
+
+[load_factor](uset/load_factor.md) `(A* self)`
 
 returns average number of elements per bucket
 
-[max_load_factor](umap/max_load_factor.md) `()`
-	
-manages maximum average number of elements per bucket. currently const 0.85
+[max_load_factor](uset/max_load_factor.md) `(A* self)`
+[set_max_load_factor](uset/max_load_factor.md) `(A* self, float factor)`
 
-[rehash](umap/rehash.md) `(A* self, size_t bucket_count)`
+manages maximum average number of elements per bucket. defaults to 0.85
+
+[rehash](uset/rehash.md) `(A* self, size_t bucket_count)`
 
 reserves at least the specified number of buckets.
-This regenerates the hash table.
+This might regenerate the hash table, but not the buckets.
 
-[reserve](umap/reserve.md) `(A* self, size_t desired_size)`
+[reserve](uset/reserve.md) `(A* self, size_t desired_size)`
 
 reserves space for at least the specified number of elements.
-This regenerates the hash table. 
+This might regenerate the hash table, but not the buckets.
 
 ## Non-member functions
 
-[swap](umap/swap.md) `(A* self)`
+[swap](uset/swap.md) `(A* self)`
 
 specializes the swap algorithm
 
-[remove_if](umap/remove_if.md) `(A* self, int T_match(T*))`
+[remove_if](uset/remove_if.md) `(A* self, int T_match(T*))`
 
 Removes all elements satisfying specific criteria.
 
-[erase_if](umap/erase_if.md) `(A* self, int T_match(T*))`
+[find_if](algorithm/find_if.md) `(A* self, int _match(T*))`
 
-erases all elements satisfying specific criteria (C++20)
+finds element by predicate
 
-[intersection](umap/intersection.md) `(A* self, A* other)`
+[find_if_not](algorithm/find_if.md) `(A* self, int _match(T*))`
 
-[union](umap/union.md) `(A* self, A* other)`
+finds element by predicate
 
-[difference](umap/difference.md) `(A* self, A* other)`
+[intersection](algorithm/intersection.md) `(A* self, A* other)`
 
-[symmetric_difference](umap/symmetric_difference.md) `(A* self, A* other)`
+[union](algorithm/union.md) `(A* self, A* other)`
 
+[difference](algorithm/difference.md) `(A* self, A* other)`
+
+[symmetric_difference](algorithm/symmetric_difference.md) `(A* self, A* other)`
+
+[all_of](algorithm/all_of.md) `(A* self, int _match(T*))`
+
+[any_of](algorithm/any_of.md) `(A* self, int _match(T*))`
+
+[none_of](algorithm/none_of.md) `(A* self, int _match(T*))`
+
+[all_of_range](algorithm/all_of.md) `(A* self, I* first, I* last, int _match(T*))`
+
+[any_of_range](algorithm/any_of.md) `(A* self, I* first, I* last, int _match(T*))`
+
+[none_of_range](algorithm/none_of.md) `(A* self, I* first, I* last, int _match(T*))`
