@@ -1,23 +1,17 @@
 # deque - CTL - C Container Template library
 
 Defined in header **<ctl/deque.h>**, CTL prefix **deq**,
-parent for [queue](queue) and [stack](stack).
+parent for [queue](queue.md) and [stack](stack.md).
 
 # SYNOPSIS
 
-    static inline int
-    int_cmp(int *a, int *b) {
-      return *a < *b;
-    }
-
-    #undef POD
     #define T int
     #include <ctl/deque.h>
 
-    int i = 0;
     deq_int a = deq_int_init ();
+    deq_int_resize (&a, 100, 0);
 
-    for (i=0; i<100; i++) {
+    for (int i=0; i<100; i++) {
       deq_int_push_front (&a, i);
       deq_int_push_back (&a, i);
       deq_int_pop_front (&a, i);
@@ -67,6 +61,19 @@ The complexity (efficiency) of common operations on a `deque` is as follows:
 `B` being `deq_T_node`  node type
 
 `I` being `deq_T_it`    iterator type
+
+## Member fields
+
+with non-POD or NON_INTEGRAL types these fields must be set, if used with sort,
+merge, unique, ...
+
+[`.compare`](uset/.compare.md)
+
+Compare method `int (*compare)(T*, T*)`
+
+[`.equal`](uset/.equal.md)
+
+Optional equal `int (*equal)(T*, T*)`. If not set, maximal 2x compare will be called.
 
 ## Member functions
 
@@ -126,9 +133,9 @@ reduces memory usage by freeing unused memory.
 
 ## Modifiers
 
-[assign](deq/assign.md) `(A* self, size_t count, T value)`
+[assign](deq/assign.md) `(A* self, size_t count, T default_value)`
 
-resizes and sets count elements to the value
+resizes and sets count elements to the default value.
 
 [clear](deq/clear.md) `(A* self)`
 
@@ -140,19 +147,19 @@ inserts the element at index.
 
 [insert_it](deq/insert.md) `(A* self, I* pos, T value)`
 
-inserts value before pos. (NYI)
+inserts value before pos.
 
 [insert_count](deq/insert.md) `(A* self, I* pos, size_t count, T value)`
 
-inserts count values before pos. (NYI)
+inserts count values before pos.
 
 [insert_range](deq/insert.md) `(A* self, I* pos, I* first, I* last)`
 
-inserts values at from first to last. (NYI)
+inserts values from range [first, last) before pos.
 
-[emplace](deq/emplace.md) `(A* self, I* pos, T values...)`
+[emplace](deq/emplace.md) `(A* self, I* pos, T* value)`
 
-Inserts values into the container directly before pos.
+Inserts the value reference into the container directly before pos.
 
 [erase](deq/erase.md) `(A* self, size_t index)`
 
@@ -160,27 +167,27 @@ erases the element at index
 
 [erase_it](deq/erase.md) `(A* self, I* pos)`
 
-erases the element at pos (NYI)
+erases the element at pos
 
 [erase_range](deq/erase.md) `(A* self, I* first, I* last)`
 
-erases elements (NYI)
+erases elements
 
 [push_front](deq/push_front.md) `(A* self, T value)`
 
 inserts an element to the beginning
 
-[emplace_front](deq/emplace_front.md) `(A* self, T values...)`
+[emplace_front](deq/emplace_front.md) `(A* self, T* value)`
 
-inserts elements to the beginning (NYI)
+inserts the value reference to the beginning.
 
 [push_back](deq/push_back.md) `(A* self, T value)`
 
-inserts an element to the end
+inserts an element to the end.
 
-[emplace_back](map/emplace_back.md) `(A* self, T values...)`
+[emplace_back](map/emplace_back.md) `(A* self, T* value)`
 
-adds elements to the end
+adds the value reference to the end.
 
 [pop_front](deq/pop_front.md) `(A* self)`
 
@@ -190,9 +197,9 @@ removes the first element
 
 removes the last element
 
-[resize](deq/resize.md) `(A* self, size_t count)`
+[resize](deq/resize.md) `(A* self, size_t count, T default_value)`
 
-Resizes the container to contain count elements. (FIXME, no default value)
+Resizes the container to contain count elements.
 
 [swap](deq/swap.md) `(A* self, A* other)`
 
@@ -204,6 +211,14 @@ swaps the contents
 
 finds element with specific value
 
+[find_if](deq/find.md) `(A* self, int _match(T*))`
+
+finds element by predicate
+
+[find_if_not](deq/find.md) `(A* self, int _match(T*))`
+
+finds element by predicate
+
 [remove_if](deq/remove_if.md) `(A* self, int T_match(T*))`
 
 Removes all elements satisfying specific criteria.
@@ -212,6 +227,28 @@ Removes all elements satisfying specific criteria.
 
 erases all elements satisfying specific criteria (C++20)
 
-[equal](deq/equal.md) `(A* self, A* other, int T_equal(T*, T*))`
+[equal](deq/equal.md) `(A* self, A* other)`
 
 Returns 0 or 1 if all elements are equal.
+
+[sort](deq/sort.md) `(A* self)`
+
+Sorts the elements in non-descending order.
+Currently it's a stable_sort, i.e. the order of equal elements is preserved.
+(merge-sort)
+
+[sort_range](deq/sort.md) `(A* self, I* first, I* last)`
+
+Sorts the elements in the range `[first, last)` in non-descending order.
+
+[all_of](algorithm/all_of.md) `(A* self, int _match(T*))`
+
+[any_of](algorithm/any_of.md) `(A* self, int _match(T*))`
+
+[none_of](algorithm/none_of.md) `(A* self, int _match(T*))`
+
+[all_of_range](algorithm/all_of.md) `(A* self, I* first, I* last, int _match(T*))`
+
+[any_of_range](algorithm/any_of.md) `(A* self, I* first, I* last, int _match(T*))`
+
+[none_of_range](algorithm/none_of.md) `(A* self, I* first, I* last, int _match(T*))`
