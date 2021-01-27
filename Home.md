@@ -52,15 +52,20 @@ the following STL containers in ISO C99/C11:
 | [ctl/stack.h](stack)                   | std::stack           | stack    |
 | [ctl/string.h](string)                 | std::string          | str      |
 | [ctl/vector.h](vector)                 | std::vector          | vec      |
+| [ctl/array.h](array.md)                | std::array           | arrN  |
+| [ctl/unordered_set.h](unordered_set)   | std::unordered_set   | uset     |
 | [ctl/map.h](map)                       | std::map             | map      |
 | [ctl/unordered_map.h](unordered_map)   | std::unordered_map   | umap     |
-| [ctl/unordered_set.h](unordered_set)   | std::unordered_set   | uset     |
+|----------------------------------------|---------------------------------|
+| [ctl/algorithm.h](algorithm.md)        | `<algorithm>`        |
 
 In work:
 
 [ctl/forward_list.h](forward_list),
 [ctl/u8string.h](u8string),
-[ctl/u8ident.h](u8ident)
+[ctl/u8ident.h](u8ident).
+
+map, forward_list and many C++ methods, ranges and many algorithms are in work still.
 
 It is based on [glouw's ctl](https://github.com/glouw/ctl), but with proper names, and using the incpath `ctl/` prefix.
 
@@ -125,10 +130,12 @@ for template type `T` as type `int` for all measurements.
 
 ![](../raw/master/docs/images/vec.log.png)
 ![](../raw/master/docs/images/lst.log.png)
+![](../raw/master/docs/images/slist.log.png)
 ![](../raw/master/docs/images/deq.log.png)
 ![](../raw/master/docs/images/set.log.png)
 ![](../raw/master/docs/images/uset.log.png)
 ![](../raw/master/docs/images/pqu.log.png)
+![](../raw/master/docs/images/arr.log.png)
 ![](../raw/master/docs/images/compile.log.png)
 
 Omitted from these performance measurements are `queue.h`, `stack.h`, and `string.h`,
@@ -169,29 +176,48 @@ For maintaining CTL, a container templated to type `int` can be
 output to `stdout` by running make on the container name with .i, eg:
 
 ```shell
-make deque.i
-make list.i
-make priority_queue.i
-make queue.i
-make set.i
-make stack.i
-make string.i
-make vector.i
-make map.i
-make unordered_set.i
-make unordered_map.i
+make ctl/deque.i
+make ctl/list.i
+make ctl/priority_queue.i
+make ctl/queue.i
+make ctl/set.i
+make ctl/stack.i
+make ctl/string.i
+make ctl/vector.i
+make ctl/array.i
+make ctl/map.i
+make ctl/unordered_set.i
+make ctl/unordered_map.i
+make tests/func/test_c11.i
+make tests/func/test_list.i
 ```
 
 ## Other
 
 STL variants of multi-sets and multi-maps will not be implemented because
 similar behaviour can be implemented as an amalgamation of a `set` and `list`.
+See `tests/func/test_container_composing.cc`
+
+UTF-8 strings and identifiers will be added eventually, Wide, UTF-16 or UTF-32
+not.
+
+Many methods from algorithm, with iterators and range are now implemented, but
+iterators will change soon.
+Also implemented are type utilities to omit default compare, equal and hash methods
+for POD integral types.
 
 See [Differences](#differences) below.
+
+The other header-only STL variant in C is [pottery](https://github.com/ludocode/pottery),
+which also sucks less and also fairly complete and decent.
+More STL attempts in C are [glib](http://suckless.org/sucks/), and
+partially [libmowgli](https://github.com/atheme/libmowgli-2),
+[libulz](https://github.com/rofl0r/libulz).
 
 ## Base Implementation Details
 
 ```
+array.h:            stack/heap allocated
 vector.h:           realloc
 string.h:           vector.h
 deque.h:            realloc (paged)
@@ -288,7 +314,7 @@ Use the original long names, not three-letter abbrevations.
 Added lots of missing methods, like `max_size`, `size`, `capacity`, ...
 Probe for -std=c++20 c++ support and use this for testing against the STL.
 
-Added **map** and **unordered_map**.
+Added **array**, **map** and **unordered_map**.
 
 Added docs and manpages.
 
@@ -318,27 +344,40 @@ Added many return values as iterators, as in the STL.
 
 Reproducible tests with `SEED=n`
 
+Many performance improvements. e.g. set.clear is much faster, even than in the STL.
+
 Optimized hashmaps with two growth policies, about 100x faster with the policy
 `CTL_USET_GROWTH_POWER2`, instead of the default `CTL_USET_GROWTH_PRIMED`.
+Added the `CTL_USET_CACHED_HASH` policy for faster unsuccessful finds with high
+load factors, but more memory.
 
 hashmaps will be changed from chained lists to open addressing, thus no internal
 bucket methods, and even more faster, but pointers into it are disallowed.
-The `CTL_USET_CACHED_HASH` policy is still in work, for faster finds but more memory.
+
+Implemented correct string and vector capacity policies, as in gcc
+libstdc++ and llvm libc++.
+Tested also against the libc++ from llvm and the Windows MSVC STL, not
+just the GNU libstdc++ v3.
 
 Work is ongoing for all `algorithms.h` and `ranges`, with full iterator support
 and `foreach_range`.
 
 On errors, like `size > max_size` return silently. This avoids DDOS attacks.
 When assert is used, throw them. (when assert.h included, no NDEBUG)
-
 glouw/ctl does not treat errors at all. There cannot be any.
+
+Support not only GNU make, but also BSD make and MSVC nmake.
+`gen_images.sh` is not bash-only anymore, and supports updating single graphs.
+
+Tested also on macOS (default apple clang++ with libc++), FreeBSD (default
+clang with libc++), and Windows MSVC (default CL 19).
 
 ### Differences to the STL
 
 STL multiset and multimap variants will not be implemented because
 similar behaviour can be implemented as an amalgamation of a `set` and `list`.
 
-STL array and span is missing. array is just a vector.
+STL tuple, pair and span is missing.
 
 STL methods returning a pair of iterator and bool have a `_found` suffix,
 return the iterator and set a `int *foundp` value. Eg.
@@ -346,7 +385,7 @@ return the iterator and set a `int *foundp` value. Eg.
     int found;
     map_T_insert_assign_found (self, key, &found);
 
-`emplace`, `erase_if` and many algorithms still missing, most C++20 methods
+`emplace` and many algorithms still missing, many C++20 methods
 also still missing.
 
 No short string optimization yet.
@@ -385,6 +424,6 @@ No bloat and no indirect calls.
 
 ## Acknowledgements
 
-Thank you `glouw` for the initial three-letter variant https://github.com/glouw/ctl.
-Thank you `kully` for the Plotly code, and thank you for the general review.
-Thank you `smlckz` for the `foreach` cleanup.
+* Thank you `glouw` https://github.com/glouw/ctl for the initial three-letter variant .
+* Thank you https://github.com/kully for the Plotly code, and thank you for the general review.
+* Thank you `smlckz` for the `foreach` cleanup.
