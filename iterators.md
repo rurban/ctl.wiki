@@ -56,7 +56,7 @@ Constructs an iterator to the end.
 
     int done (I* iter)
 
-returns 1 if the iterator reached its end.
+returns 1 if the iterator reached its end.  With ranges this might not be the container end.
 
     I* next (I* iter)
 
