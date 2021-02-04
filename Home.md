@@ -123,6 +123,22 @@ e.g.
 
 Forgetting a compare method will assert with "compare undefined", if enabled.
 
+## Iterators and Ranges
+
+The special iterator objects created by `begin`, `end` and returned by `next`,
+`advance` return the positions, but have more iterator specific fields contained
+within.
+
+Previous versions of the ctl (_with version numbers < 2020_) had different heavy
+and incompatible iterators, initialized by `each`. Our iterators are as in the
+STL initialized with `begin` or `end`, and for ranges with `range`.  Now the
+iterator contains the value or node ref, and nothing else.  Now they are
+compatible with the STL and are even faster than them.
+
+See [iterators](iterators).
+
+Range methods are suffixed with `_range`.
+
 ## Performance
 
 CTL performance is presented in solid colors, and STL in dotted colors,
@@ -136,16 +152,28 @@ for template type `T` as type `int` for all measurements.
 ![](../raw/master/docs/images/uset.log.png)
 ![](../raw/master/docs/images/pqu.log.png)
 ![](../raw/master/docs/images/arr.log.png)
+![](../raw/master/docs/images/str.log.png)
 ![](../raw/master/docs/images/compile.log.png)
 
 Omitted from these performance measurements are `queue.h`, `stack.h`, and `string.h`,
 as their performance characteristics can be inferred from `deque.h`, and `vector.h`,
 respectively. Likewise `map.h` from `set.h` and `unordered_map.h` from
 `unordered_set.h`.
-`unordered_set.h` is defined with the faster `CTL_USET_GROWTH_POWER2`, as my
-STL. `CTL_USET_GROWTH_PRIMED` is safer but atrociously slow.
 
-Note, CTL strings do not support short strings yet.
+`unordered_set.h` is defined with the default `CTL_USET_GROWTH_PRIMED`.
+libstdc++ uses POWER2 by default, libc++ supports both, depending on the initial size.
+`CTL_USET_GROWTH_POWER2` is here:
+
+![](../raw/master/docs/images/uset_pow2.log.png)
+
+`CTL_USET_CACHED_HASH` is here:
+
+![](../raw/master/docs/images/uset_cached.log.png)
+
+This trades memory for faster unsuccessful searches, such as with insert with
+high load factor.
+
+Note, CTL strings do not support short string optimizations yet.
 
 ## Running Tests
 
@@ -171,6 +199,13 @@ pip install plotly
 pip install psutil
 pip install kaleido
 ```
+
+The full CI suite is run via: (1-2 hrs)
+```shell
+./ci-all.sh
+```
+
+To generate the manpages or run `make install` install the `ronn` gem.
 
 For maintaining CTL, a container templated to type `int` can be
 output to `stdout` by running make on the container name with .i, eg:
@@ -199,10 +234,11 @@ similar behaviour can be implemented as an amalgamation of a `set` and `list`.
 See `tests/func/test_container_composing.cc`
 
 UTF-8 strings and identifiers will be added eventually, Wide, UTF-16 or UTF-32
-not.
+not. Parallel variants of all containers and algos in `pctl` with openmp are in
+planning.
 
-Many methods from algorithm, with iterators and range are now implemented, but
-iterators will change soon.
+Many methods from algorithm, with iterators and range are now implemented, with
+iterators changed from upstream.
 Also implemented are type utilities to omit default compare, equal and hash methods
 for POD integral types.
 
@@ -231,65 +267,92 @@ map.h:              set.h
 unordered_set.h:    hashed forward linked lists (will change)
 unordered_map.h:    unordered_set.h
 
-                    vec  str  deq  list set  map  pqu  que  stk  uset umap
-+------------------------------------------------------------------------+
-empty               x    x    x    x    x    x    x    x    x    x    x
-each                x    x    x    x    x    x                   x    x
-equal               x    x    x    x    x    x    x    x    x    x    x
-swap                x    x    x    x    x    x    x    x    x    x    x
-load_factor                                                      x    x
-max_load_factor                                                  x    x
-max_bucket_count                                                 x    x
-insert_or_assign                                                 x    x
-rehash                                                           x    x
-reserve             x    x                                       x    x
-insert              x    x    x    x    x    x                   x    x
-init                x    x    x    x    x    x    x    x    x    x    x
-free                x    x    x    x    x    x    x    x    x    x    x
-step                x    x    x    x    x    x                   x    x
-range               x    x    x    x    x    x                   x    x
-find                x    x    x    x    x    x                   x    x
-count                    x              x    x                   x    x
-erase               x    x    x    x    x    x                   x    x
-copy                x    x    x    x    x    x                   x    x
-begin               x    x    x    x    x    x                   x    x
-end                 x    x    x    x    x    x                   x    x
-intersection                            x    x                   x    x
-union                                   x    x                   x    x
-difference                              x    x                   x    x
-symmetric_difference                    x    x                   x    x
-top                                               x         x
-push                                              x    x    x
-pop                                               x    x    x
-at                  x    x    x
-front               x    x    x    x              x
-back                x    x    x    x              x
-set                 x    x    x
-pop_back            x    x    x    x
-pop_front                     x    x
-clear               x    x    x    x    x
-push_back           x    x    x    x
-push_front                    x    x
-transfer                           x
-disconnect                         x
-connect                            x
-assign              x    x    x    x
-resize              x    x    x    x
-reverse                            x
-shrink_to_fit       x    x
-data                x    x
-erase_node                              x
-sort                x    x    x    x
-remove_if           x    x    x    x    x
-splice                             x
-merge                              x
-unique                             x
+                    vec  str  arr  deq  list set  map  pqu  que  stk  uset umap
++----------------------------------------------------------------------------+
+size                x    x    x    x    x    x    x    x    x    x    x    x
+max_size            x    x    x    x    x    x    x    x    x    x    x    x
+empty               x    x    x    x    x    x    x    x    x    x    x    x
+each                x    x    x    x    x    x    x                   x    x
+equal               x    x    x    x    x    x    x    x    x    x    x    x
+swap                x    x    x    x    x    x    x    x    x    x    x    x
+load_factor                                                           x    x
+max_load_factor                                                       x    x
+max_bucket_count                                                      x    x
+bucket_size                                                           x    x
+insert_or_assign                                                           x
+insert_or_assign_found                                                     x
+insert_found                                                          x
+rehash                                                                x    x
+reserve             x         x                                       x    x
+insert              x         x    x    x    x    x                   x    x
+init                x    x    x    x    x    x    x    x    x    x    x    x
+free                x    x    x    x    x    x    x    x    x    x    x    x
+step                x    x    x    x    x    x    x                   x    x
+range               x    x    x    x    x    x    x                   x    x
+find                x    x    x    x    x    x    x                   x    x
+erase               x    x    x    x    x    x    x                   x    x
+erase_if            x    x         x    x    x    x                   x    x
+erase_it            x              x         x    x
+erase_node                                   x    x
+erase_range         x              x         x    x
+copy                x    x    x    x    x    x    x                   x    x
+begin               x    x    x    x    x    x    x                   x    x
+end                 x    x    x    x    x    x    x                   x    x
+intersection                                 x    x                   x    x
+union                                        x    x                   x    x
+difference                                   x    x                   x    x
+symmetric_difference                         x    x                   x    x
+contains                                     x    x                   x    x
+find_if             x    x    x    x    x    x    x                   x    x
+find_if_not         x    x    x    x    x    x    x                   x    x
+all_of              x    x    x    x    x    x    x                   x    x
+any_of              x    x    x    x    x    x    x                   x    x
+none_of             x    x    x    x    x    x    x                   x    x
+find_range          x         x    x    x    x    x                   x    x
+find_if_range       x         x    x    x    x    x                   x    x
+find_if_not_range   x         x    x    x    x    x                   x    x
+all_of_range        x         x    x    x    x    x                   x    x
+any_of_range        x         x    x    x    x    x                   x    x
+none_of_range       x         x    x    x    x    x                   x    x
+count               x    x    x    x    x    x    x                   x    x
+count_if            x    x    x    x    x    x    x                   x    x
+count_if_range      x         x    x    x    x    x                   x    x
+count_range         x         x    x    x    x    x                   x    x
+top                                                    x         x
+push                                                   x    x    x
+pop                                                    x    x    x
+at                  x    x    x    x
+front               x    x    x    x    x              x
+back                x    x    x    x    x              x
+set                 x    x    x    x
+pop_back            x    x    x    x    x
+pop_front                          x    x
+clear               x    x    x    x    x    x
+push_back           x    x    x    x    x
+push_front                         x    x
+transfer                                x
+disconnect                              x
+connect                                 x
+assign              x    x    x    x    x
+resize              x    x    x    x    x
+reverse                                 x
+shrink_to_fit       x    x    x
+data                x    x    x
+sort                x    x    x    x    x
+remove                                  x
+remove_if           x    x    x    x    x    x
+splice                                  x
+splice_it                               x
+splice_range                            x
+merge                                   x
+unique                                  x
+fill                          x
+fill_n                        x
 append                   x
 insert_str               x
-replace                  x              x
+replace                  x                   x
 c_str                    x
 find                     x
-contains                                x
 rfind                    x
 find_first_of            x
 find_last_of             x
@@ -328,42 +391,44 @@ Added compare and equal fields to all.
 
 Added many `_it` and `_range` method variants to accept iterators, `_found` to
 return found or not.
+Methods working on iterators don't need the container arg `(A* self)`.
 
-    deque: insert_it, insert_range, insert_count, erase_it, erase_range,
+    deque: insert_range, insert_count, erase_range,
            emplace, emplace_back, emplace_front, sort_range
-    vector: assign_range, erase_it, erase_range
+    vector: assign_range, erase_range
     list: remove, emplace, emplace_front, insert_range, insert_count
-    set: erase_it, erase_range
+    set: erase_node, erase_range
     map: insert_or_assign
     umap: insert_or_assign, insert_or_assign_found
     uset: clear, insert_found
 
 vector `swap` does `shrink_to_fit` as in the STL.
 
-Added many return values as iterators, as in the STL.
+Redesigned iterators and better range support. Much closer to the STL, and
+much faster. Full generic iterator support is in `bits/iterator.h`, `algorithms.h`, the 
+extended `range` methods, and `foreach_range`, `foreach_n`, `foreach_n_range` macros.
 
 Reproducible tests with `SEED=n`
 
 Many performance improvements. e.g. set.clear is much faster, even than in the STL.
 
-Optimized hashmaps with two growth policies, about 100x faster with the policy
+Optimized hashmaps with two growth policies, about faster with the policy
 `CTL_USET_GROWTH_POWER2`, instead of the default `CTL_USET_GROWTH_PRIMED`.
 Added the `CTL_USET_CACHED_HASH` policy for faster unsuccessful finds with high
 load factors, but more memory.
 
-hashmaps will be changed from chained lists to open addressing, thus no internal
-bucket methods, and even more faster, but pointers into it are disallowed.
+Flat hashmaps will be added with open addressing, thus no internal
+bucket methods, and faster, but pointers into it are disallowed. Flat sets and
+maps as open hashmaps and btree will support no pointer stability, and no
+iterator stability.
 
 Implemented correct string and vector capacity policies, as in gcc
 libstdc++ and llvm libc++.
 Tested also against the libc++ from llvm and the Windows MSVC STL, not
 just the GNU libstdc++ v3.
 
-Work is ongoing for all `algorithms.h` and `ranges`, with full iterator support
-and `foreach_range`.
-
 On errors, like `size > max_size` return silently. This avoids DDOS attacks.
-When assert is used, throw them. (when assert.h included, no NDEBUG)
+When assert is used, throw them. (when assert.h included, no NDEBUG).
 glouw/ctl does not treat errors at all. There cannot be any.
 
 Support not only GNU make, but also BSD make and MSVC nmake.
@@ -385,8 +450,8 @@ return the iterator and set a `int *foundp` value. Eg.
     int found;
     map_T_insert_assign_found (self, key, &found);
 
-`emplace` and many algorithms still missing, many C++20 methods
-also still missing.
+`emplace`, `erase_if` and many algorithms still missing, some other C++20
+methods are also still missing.
 
 No short string optimization yet.
 
