@@ -1,7 +1,7 @@
 # deque - CTL - C Container Template library
 
 Defined in header **<ctl/deque.h>**, CTL prefix **deq**,
-parent for [queue](queue.md) and [stack](stack.md).
+parent for [queue](queue) and [stack](stack).
 
 # SYNOPSIS
 
