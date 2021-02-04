@@ -2,9 +2,9 @@
 
 Defined in header **<ctl/list.h>**, CTL prefix **list**.
 
-# SYNOPSIS
+## SYNOPSIS
 
-    #undef POD
+    #define POD
     #define T int
     #include <ctl/list.h>
 
@@ -22,7 +22,7 @@ Defined in header **<ctl/list.h>**, CTL prefix **list**.
 
     list_int_free(&a);
 
-# DESCRIPTION
+## DESCRIPTION
 
 list, a double-linked list, is a container that supports constant time insertion
 and removal of elements from anywhere in the container. Fast random access is
@@ -34,10 +34,13 @@ The function names are composed of the prefix **list_**, the user-defined type
 **T** and the method name. E.g `list_int` with `#define T int`.
 
 Adding, removing and moving the elements within the list or across several lists
-does not invalidate the iterators or references. An iterator is invalidated only
-when the corresponding element is deleted.
+does not invalidate the iterators or references.
 
-# Member types
+Note:
+Most function accepting or returning iterators, use return `node*` (`B*`)
+pointers instead.
+
+## Member types
 
 `T`                     value type
 
@@ -45,174 +48,185 @@ when the corresponding element is deleted.
 
 `B` being `list_T_node`  node type
 
-`I` being `list_T_it`    iterator type
+`I` being `list_T_it`    internal iterator type for loops
 
 ## Member functions
 
-[init](list/init.md) `()`
+    A init ()
 
-constructs the list.
+constructs an empty list.
 
-[free](list/free.md) `(A* self)`
+    free (A* self)
 
 destructs the list.
 
-[copy](list/copy.md) `(A* self)`
+    A copy (A* self)
 
 returns a copy of the container.
 
 ## Element access
 
-[at](list/at.md) `(A* self, size_t index)`
-
-access specified element with bounds checking
-
-[front](list/front.md) `(A* self)`
+    T* front (A* self)
 
 access the first element
 
-[back](list/back.md) `(A* self)`
+    T* back (A* self)
 
 access the last element
 
 ## Iterators
 
-[begin](list/begin.md) `(A* self)`
+    I begin (A* self)
 
-returns an iterator to the beginning
+Constructs an iterator to the begin.
 
-[end](list/end.md) `(A* self)`
+    I end (A* self)
 
-returns an iterator to the end
+constructs an iterator to the end.
+
+    I* next (I* iter)
+
+Advances the iterator by 1 forwards. There's no prev yet.
+
+    I* advance (I* iter, long i)
+
+All our variants accepts negative `i` to move back. The return value may be ignored.
+
+
+See [iterators](iterators.md) for more.
 
 ## Capacity
 
-[empty](list/empty.md) `(A* self)`
+    int empty (A* self)
 
-checks whether the container is empty
+checks whether the container is empty.
 
-[size](list/size.md) `(A* self)`
+    size_t size (A* self)
 
 returns the number of elements
 
-[max_size](list/max_size.md) ()
+    size_t max_size ()
 
-returns the maximum possible number of elements
+returns the maximum possible number of elements, hard-coded to 2GB (32bit).
 
 ## Modifiers
 
-[assign](list/assign.md) `(A* self, size_t count, T value)`
+    assign (A* self, size_t count, T value)
 
 resizes and sets count elements to the value
 
-[clear](list/clear.md) `(A* self)`
+    clear (A* self)
 
 clears the contents
 
-[insert](list/insert.md) `(A* self, I* pos, T value)`
+    I* insert (I* pos, T value)
 
-inserts value before pos. (FIXME: currently B* pos)
+inserts value before the element.
 
-[insert_count](list/insert.md) `(A* self, I* pos, size_t count, T value)`
+    I* insert_count (I* pos, size_t count, T value)
 
-inserts count values before pos. (NYI)
+inserts count copies of value before the element.
 
-[insert_range](list/insert.md) `(A* self, I* pos, I* first, I* last)`
+    I* insert_range (I* pos, I* first, I* last)
 
-inserts values before pos from first to last. (NYI)
+inserts values before pos from first to last. _(NYI)_
 
-[emplace](list/emplace.md) `(A* self, I* pos, T values...)`
+    I* emplace (I* pos, T* value)
 
-Inserts values into the container before pos.
+Insert a copy of the value into the container before pos.
 
-[erase](list/erase.md) `(A* self, I* pos)`
+    erase_node (A* self, B* node)
+    erase (I* pos)
 
-erases the element at pos (FIXME: currently B* node)
+erases the element.
 
-[erase_range](list/erase.md) `(A* self, I* first, I* last)`
+    erase_range (I* first, I* last)
 
-erases elements (NYI)
+erases elements _(NYI)_
 
-[push_front](list/push_front.md) `(A* self, T value)`
+    push_front (A* self, T value)
 
-inserts an element to the beginning
+inserts an element to the beginning.
 
-[emplace_front](list/emplace_front.md) `(A* self, T values...)`
+    B* emplace_front (A* self, T *value)
 
-inserts elements to the beginning (NYI)
+inserts a copy of the value at the beginning.
 
-[push_back](list/push_back.md) `(A* self, T value)`
+    push_back (A* self, T value)
 
-inserts an element to the end
+inserts an element to the end.
 
-[emplace_back](map/emplace_back.md) `(A* self, T values...)`
+    B* emplace_back (A* self, T* value)
 
-adds elements to the end
+adds a copy of the value at the end.
 
-[pop_front](list/pop_front.md) `(A* self)`
+    pop_front (A* self)
 
 removes the first element
 
-[pop_back](list/pop_back.md) `(A* self)`
+    pop_back (A* self)
 
 removes the last element
 
-[resize](list/resize.md) `(A* self, size_t count)`
+    resize (A* self, size_t count, T default_value)
 
-Resizes the container to contain count elements. (FIXME, no default value)
+Resizes the container to contain count elements.
 
-[swap](list/swap.md) `(A* self, A* other)`
+    swap (A* self, A* other)
 
 swaps the contents
 
 ## Operations
 
-[merge](list/merge.md) `(A* self, A* other, int T_compare(T*, T*))`
+    merge (A* self, A* other)
 
 merges two sorted lists.
 
-[splice](list/splice.md) `(A* self, I* pos, A* other)`
+    splice (I* pos, A* other)
 
 Moves all elements from the other list to this list before pos.
 
-[splice_it](list/splice.md) `(A* self, I* pos, A* other, I* other_pos)`
+    splice_it (I* pos, I* first2)
 
-Moves elements from the other list at pos to this list before pos. (NYI)
+Moves the element first2 from the other list to this list before pos.
 
-[splice_range](list/splice.md) `(A* self, I* pos, A* other, I* other_first, I* other_last)`
+    splice_range (I* pos, I* first2, I* last2)
 
-Moves elements from the other list to this list before pos. (NYI)
+Moves a range of elements from the other list to this list before pos.
 
-[remove](list/remove.md) `(A* self, T value)`
+    size_t remove (A* self, T value)
 
-Removes all elements binary equal to the value. (NYI)
+Removes all elements binary equal to the value.
 
-[remove_if](list/remove.md) `(A* self, int T_match(T*))`
+    size_t remove_if (A* self, int match(T*))
 
 Removes all elements satisfying specific criteria.
 
-[reverse](list/reverse.md) `(A* self)`
+    reverse (A* self)
 
 reverse the list elements.
 
-[sort](list/sort.md) `(A* self, int T_compare(T*, T*))`
+    sort (A* self)
 
-sorts the list.
+sorts the list in-place.
 
-[unique](list/unique.md) `(A* self, int T_equal(T*, T*))`
+    unique (A* self)
 
 removes consecutive duplicates.
 
 ## Non-member functions
 
-[find](list/find.md) `(A* self, T value, int T_equal(T*, T*))`
+    I find (A* self, T value, int equal(T*,T*))
 
-finds element with specific value
+finds element with specific value.
 
-[erase_if](list/erase_if.md) `(A* self, int T_match(T*))`
+    size_t erase_if (A* self, int match(T*))
 
-erases all elements satisfying specific criteria (C++20) NYI
+erases all elements satisfying specific criteria (C++20)
 
-[equal](list/equal.md) `(A* self, A* other, int T_equal(T*, T*))`
+    int equal (A* self, A* other, int equal(T*,T*))
 
 Returns 0 or 1 if all elements are equal.
+
+
+See [algorithm](algorithm) for more.
