@@ -46,22 +46,31 @@ the following STL containers in ISO C99/C11:
 |:------------------------------------------|:---------------------|----------|
 | [ctl/deque.h](deque)                   | std::deque           | deq      |
 | [ctl/list.h](list)                     | std::list            | list     |
+| [ctl/forward_list.h](docs/slist.md)    | std::forward_list    | slist    |
 | [ctl/priority_queue.h](priority_queue) | std::priority_queue  | pqu      |
 | [ctl/queue.h](queue)                   | std::queue           | queue    |
 | [ctl/set.h](set)                       | std::set             | set      |
 | [ctl/stack.h](stack)                   | std::stack           | stack    |
 | [ctl/string.h](string)                 | std::string          | str      |
 | [ctl/vector.h](vector)                 | std::vector          | vec      |
-| [ctl/array.h](array.md)                | std::array           | arrN  |
-| [ctl/unordered_set.h](unordered_set)   | std::unordered_set   | uset     |
-| [ctl/map.h](map)                       | std::map             | map      |
-| [ctl/unordered_map.h](unordered_map)   | std::unordered_map   | umap     |
-|----------------------------------------|---------------------------------|
-| [ctl/algorithm.h](algorithm.md)        | `<algorithm>`        |
+| [ctl/bvector.h](docs/bvector.md)       | packed boolean vector| bvec     |
+| [ctl/btree_set.h](docs/btree_set.md)   | B-tree set           | btset    |
+| [ctl/array.h](array.md)                | std::array           | arrN     |
+| [ctl/unordered_map.h](docs/unordered_map.md)   | std::unordered_map   | umap     |
+| [ctl/unordered_set.h](docs/unordered_set.md)   | std::unordered_set   | uset     |
+| [ctl/swisstable.h](docs/swisstable.md)         | open-addressing map  | swiss_TK_T        |
+| [ctl/flat_set.h](docs/flat_set.md)             | std::flat_set        | fset (C++23)     |
+| [ctl/flat_multiset.h](docs/flat_multiset.md)   | std::flat_multiset   | fmset (C++23)    |
+| [ctl/flat_map.h](docs/flat_map.md)             | std::flat_map        | fmap (C++23)     |
+| [ctl/flat_multimap.h](docs/flat_multimap.md)   | std::flat_multimap   | fmmap (C++23)    |
+| [ctl/inplace_vector.h](docs/inplace_vector.md) | std::inplace_vector  | inplace_vecN (C++26) |
+| [ctl/hive.h](docs/hive.md)                     | std::hive            | hive (C++26)     |
+|------------------------------------------------|----------------------|
+| [ctl/algorithm.h](docs/algorithm.md)           | `<algorithm>`        |
+| [ctl/numeric.h](docs/numeric.md)               | `<numeric>`          |
 
 In work:
 
-[ctl/forward_list.h](forward_list),
 [ctl/u8string.h](u8string),
 [ctl/u8ident.h](u8ident).
 
