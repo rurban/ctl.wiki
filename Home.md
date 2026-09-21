@@ -44,7 +44,7 @@ the following STL containers in ISO C99/C11:
 
 | CTL                                       | = C++ STL            | C prefix |
 |:------------------------------------------|:---------------------|----------|
-| [ctl/deque.h](deque)                   | std::deque           | deq      |
+| [ctl/deque.h](blob/master/docs/deque.md)  | std::deque           | deq      |
 | [ctl/list.h](list)                     | std::list            | list     |
 | [ctl/forward_list.h](docs/slist.md)    | std::forward_list    | slist    |
 | [ctl/priority_queue.h](priority_queue) | std::priority_queue  | pqu      |
