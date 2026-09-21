@@ -53,7 +53,7 @@ the following STL containers in ISO C99/C11:
 | [ctl/stack.h](stack)                   | std::stack           | stack    |
 | [ctl/string.h](string)                 | std::string          | str      |
 | [ctl/vector.h](vector)                 | std::vector          | vec      |
-| [ctl/bvector.h](docs/bvector.md)       | packed boolean vector| bvec     |
+| [ctl/bvector.h](docs/bvector.md)       | vector_bool          | bvec     |
 | [ctl/btree_set.h](docs/btree_set.md)   | B-tree set           | btset    |
 | [ctl/array.h](array.md)                | std::array           | arrN     |
 | [ctl/unordered_map.h](docs/unordered_map.md)   | std::unordered_map   | umap     |
@@ -67,7 +67,7 @@ the following STL containers in ISO C99/C11:
 | [ctl/hive.h](docs/hive.md)                     | std::hive            | hive (C++26)     |
 |------------------------------------------------|----------------------|
 | [ctl/algorithm.h](docs/algorithm.md)           | `<algorithm>`        |
-| [ctl/numeric.h](docs/numeric.md)               | `<numeric>`          |
+| [ctl/numeric.h](../docs/numeric.md)               | `<numeric>`          |
 
 In work:
 
